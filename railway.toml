@@ -1,0 +1,8 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/face-attendance-enterprise/index.php/api/v1/system/status"
+healthcheckTimeout = 120
+restartPolicyType = "ON_FAILURE"

@@ -1,0 +1,35 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Forward Authorization & X-Api-Key headers to PHP
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Protect sensitive dotfiles & Laravel internal directories
+    RewriteRule ^(\.env|composer\.(json|lock)|artisan|phpunit\.xml|README\.md|Dockerfile|app/|bootstrap/|config/|database/|deploy/|resources/|routes/|storage/|tests/|vendor/|ai_service/|apache_config/|scripts/) - [F,L]
+
+    # Serve static public assets when accessed without /public prefix (e.g. /face-attendance-enterprise/assets/...)
+    RewriteRule ^(assets/.*|uploads/.*|manifest\.json|sw\.js|robots\.txt|sitemap\.xml)$ public/$1 [L]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Route all non-existing files/directories cleanly to Laravel front controller via root index.php
+    # (keeps SCRIPT_NAME in /face-attendance-enterprise/ so Symfony/Laravel strips the subfolder base path cleanly)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

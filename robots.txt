@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /storage/
+Disallow: /ai_service/
+Disallow: /database/
+Sitemap: /face-attendance-enterprise/sitemap.xml
